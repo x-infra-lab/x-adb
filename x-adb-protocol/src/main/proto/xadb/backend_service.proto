@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package xadb;
+
+option java_package = "io.github.xinfra.lab.adb.protocol";
+option java_outer_classname = "BackendServiceProto";
+option java_multiple_files = true;
+
+import "xadb/common.proto";
+
+message PRegisterRequest {
+    string host = 1;
+    int32 port = 2;
+    int64 startup_time = 3;
+}
+
+message PRegisterResponse {
+    PStatus status = 1;
+    int64 backend_id = 2;
+}
+
+message PHeartbeatRequest {
+    int64 backend_id = 1;
+    string host = 2;
+    int32 port = 3;
+    int32 tablet_count = 4;
+    int64 used_capacity_bytes = 5;
+    int64 total_capacity_bytes = 6;
+}
+
+message PHeartbeatResponse {
+    PStatus status = 1;
+}
+
+service BackendService {
+    rpc Register (PRegisterRequest) returns (PRegisterResponse);
+    rpc Heartbeat (PHeartbeatRequest) returns (PHeartbeatResponse);
+}

@@ -1,0 +1,76 @@
+syntax = "proto3";
+
+package xadb;
+
+option java_package = "io.github.xinfra.lab.adb.protocol";
+option java_outer_classname = "TabletServiceProto";
+option java_multiple_files = true;
+
+import "xadb/common.proto";
+
+message PCreateTabletRequest {
+    int64 tablet_id = 1;
+    PTableSchema schema = 2;
+    PKeysType keys_type = 3;
+    int32 schema_hash = 4;
+    map<string, string> properties = 5;
+    repeated string key_columns = 6;
+}
+
+message PCreateTabletResponse {
+    PStatus status = 1;
+}
+
+message PDropTabletRequest {
+    int64 tablet_id = 1;
+}
+
+message PDropTabletResponse {
+    PStatus status = 1;
+}
+
+message PCloneTabletRequest {
+    int64 tablet_id = 1;
+    string source_host = 2;
+    int32 source_port = 3;
+}
+
+message PCloneTabletResponse {
+    PStatus status = 1;
+}
+
+message PSnapshotRequest {
+    int64 tablet_id = 1;
+    int64 version = 2;
+}
+
+message PSnapshotResponse {
+    PStatus status = 1;
+    string snapshot_path = 2;
+}
+
+message PAlterTabletRequest {
+    int64 tablet_id = 1;
+    PTableSchema new_schema = 2;
+}
+
+message PAlterTabletResponse {
+    PStatus status = 1;
+}
+
+message PTruncateTabletRequest {
+    int64 tablet_id = 1;
+}
+
+message PTruncateTabletResponse {
+    PStatus status = 1;
+}
+
+service TabletService {
+    rpc CreateTablet (PCreateTabletRequest) returns (PCreateTabletResponse);
+    rpc DropTablet (PDropTabletRequest) returns (PDropTabletResponse);
+    rpc CloneTablet (PCloneTabletRequest) returns (PCloneTabletResponse);
+    rpc Snapshot (PSnapshotRequest) returns (PSnapshotResponse);
+    rpc AlterTablet (PAlterTabletRequest) returns (PAlterTabletResponse);
+    rpc TruncateTablet (PTruncateTabletRequest) returns (PTruncateTabletResponse);
+}

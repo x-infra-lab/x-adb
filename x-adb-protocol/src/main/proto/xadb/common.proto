@@ -1,0 +1,154 @@
+syntax = "proto3";
+
+package xadb;
+
+option java_package = "io.github.xinfra.lab.adb.protocol";
+option java_outer_classname = "CommonProto";
+option java_multiple_files = true;
+
+enum PDataType {
+    P_BOOLEAN = 0;
+    P_INT = 1;
+    P_BIGINT = 2;
+    P_FLOAT = 3;
+    P_DOUBLE = 4;
+    P_VARCHAR = 5;
+    P_DATE = 6;
+    P_TIMESTAMP = 7;
+    P_DECIMAL = 8;
+}
+
+enum PKeysType {
+    P_DUPLICATE_KEYS = 0;
+    P_UNIQUE_KEYS = 1;
+    P_AGGREGATE_KEYS = 2;
+}
+
+enum PReplicaState {
+    P_REPLICA_NORMAL = 0;
+    P_REPLICA_CLONE = 1;
+    P_REPLICA_DECOMMISSION = 2;
+}
+
+message PColumnDefinition {
+    string name = 1;
+    PDataType data_type = 2;
+    bool nullable = 3;
+    string default_value = 4;
+    int32 max_length = 5;
+}
+
+message PTableSchema {
+    repeated PColumnDefinition columns = 1;
+}
+
+message PStatus {
+    int32 code = 1;
+    string message = 2;
+}
+
+message PQueryStats {
+    int64 scan_rows = 1;
+    int64 scan_bytes = 2;
+    int64 return_rows = 3;
+    int64 elapsed_ms = 4;
+}
+
+// Expression AST for predicate pushdown
+message PColumnRef {
+    string table_name = 1;
+    string column_name = 2;
+}
+
+message PLiteral {
+    string value = 1;
+    bool is_null = 2;
+}
+
+enum PBinaryOp {
+    P_ADD = 0;
+    P_SUB = 1;
+    P_MUL = 2;
+    P_DIV = 3;
+    P_EQ = 4;
+    P_NE = 5;
+    P_LT = 6;
+    P_LE = 7;
+    P_GT = 8;
+    P_GE = 9;
+    P_AND = 10;
+    P_OR = 11;
+}
+
+message PBinaryExpr {
+    PBinaryOp op = 1;
+    PExpr left = 2;
+    PExpr right = 3;
+}
+
+enum PUnaryOp {
+    P_NOT = 0;
+    P_MINUS = 1;
+}
+
+message PUnaryExpr {
+    PUnaryOp op = 1;
+    PExpr operand = 2;
+}
+
+message PIsNullExpr {
+    PExpr operand = 1;
+    bool not_null = 2;
+}
+
+message PFunctionCallExpr {
+    string function_name = 1;
+    repeated PExpr args = 2;
+    bool is_star = 3;
+}
+
+message PInListExpr {
+    PExpr operand = 1;
+    repeated PExpr values = 2;
+    bool not_in = 3;
+}
+
+message PLikeExpr {
+    PExpr operand = 1;
+    PExpr pattern = 2;
+    bool not_like = 3;
+}
+
+message PWhenClause {
+    PExpr condition = 1;
+    PExpr result = 2;
+}
+
+message PCaseExpr {
+    repeated PWhenClause when_clauses = 1;
+    PExpr else_result = 2;
+}
+
+message PCastExpr {
+    PExpr operand = 1;
+    PDataType target_type = 2;
+}
+
+message PExpr {
+    oneof expr {
+        PColumnRef column_ref = 1;
+        PLiteral literal = 2;
+        PBinaryExpr binary_expr = 3;
+        PUnaryExpr unary_expr = 4;
+        PIsNullExpr is_null_expr = 5;
+        PFunctionCallExpr function_call = 6;
+        PInListExpr in_list_expr = 7;
+        PLikeExpr like_expr = 8;
+        PCaseExpr case_expr = 9;
+        PCastExpr cast_expr = 10;
+    }
+}
+
+message PColumnBatchData {
+    bytes data = 1;
+}

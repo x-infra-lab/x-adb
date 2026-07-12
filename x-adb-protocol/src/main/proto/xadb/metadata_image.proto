@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package xadb;
+
+option java_package = "io.github.xinfra.lab.adb.protocol";
+option java_outer_classname = "MetadataImageProto";
+option java_multiple_files = true;
+
+import "xadb/common.proto";
+import "xadb/editlog.proto";
+
+message PImageData {
+    int64 log_id = 1;
+    int64 next_id = 2;
+    repeated PImageDatabase databases = 3;
+    repeated PImageBackend backends = 4;
+}
+
+message PImageDatabase {
+    int64 db_id = 1;
+    string db_name = 2;
+    repeated PImageTable tables = 3;
+}
+
+message PImageTable {
+    int64 table_id = 1;
+    string table_name = 2;
+    PTableSchema schema = 3;
+    PKeysType keys_type = 4;
+    repeated string key_columns = 5;
+    repeated string distribution_columns = 6;
+    int32 buckets = 7;
+    int32 schema_hash = 8;
+    repeated PEditPartition partitions = 9;
+}
+
+message PImageBackend {
+    int64 backend_id = 1;
+    string host = 2;
+    int32 port = 3;
+    bool alive = 4;
+}

@@ -1,0 +1,75 @@
+syntax = "proto3";
+
+package xadb;
+
+option java_package = "io.github.xinfra.lab.adb.protocol";
+option java_outer_classname = "QueryServiceProto";
+option java_multiple_files = true;
+
+import "xadb/common.proto";
+
+message PAggFunction {
+    string function_name = 1;
+    PExpr arg = 2;
+    bool is_star = 3;
+}
+
+message PAggregateInfo {
+    repeated PExpr group_by_exprs = 1;
+    repeated PAggFunction agg_functions = 2;
+}
+
+message PBroadcastJoinInfo {
+    repeated PColumnBatchData broadcast_data = 1;
+    PExpr join_condition = 2;
+    string join_type = 3;
+}
+
+message PExchangeTarget {
+    string host = 1;
+    int32 port = 2;
+    int32 dest_fragment_id = 3;
+    string exchange_type = 4;
+    string partition_column = 5;
+}
+
+message PTabletScanRange {
+    int64 tablet_id = 1;
+    int64 version = 2;
+}
+
+message PFragmentRequest {
+    string query_id = 1;
+    int64 tablet_id = 2;
+    int64 version = 3;
+    repeated string required_columns = 4;
+    PExpr predicate = 5;
+    int64 limit = 6;
+    PAggregateInfo aggregate = 7;
+    PBroadcastJoinInfo broadcast_join = 8;
+    int32 fragment_id = 9;
+    int32 instance_id = 10;
+    repeated PExchangeTarget exchange_targets = 11;
+    int32 num_senders = 12;
+    repeated PTabletScanRange scan_ranges = 13;
+    PTableSchema output_schema = 14;
+}
+
+message PFragmentResponse {
+    PStatus status = 1;
+    repeated PColumnBatchData batches = 2;
+    PQueryStats stats = 3;
+}
+
+message PCancelFragmentRequest {
+    string query_id = 1;
+}
+
+message PCancelFragmentResponse {
+    PStatus status = 1;
+}
+
+service QueryService {
+    rpc ExecuteFragment (PFragmentRequest) returns (PFragmentResponse);
+    rpc CancelFragment (PCancelFragmentRequest) returns (PCancelFragmentResponse);
+}

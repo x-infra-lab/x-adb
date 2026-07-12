@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package xadb;
+
+option java_package = "io.github.xinfra.lab.adb.protocol";
+option java_outer_classname = "IngestionServiceProto";
+option java_multiple_files = true;
+
+import "xadb/common.proto";
+
+message PIngestTabletRequest {
+    int64 tablet_id = 1;
+    int64 txn_id = 2;
+    PColumnBatchData batch_data = 3;
+}
+
+message PIngestTabletResponse {
+    PStatus status = 1;
+    int64 rows_ingested = 2;
+}
+
+message PPublishVersionRequest {
+    int64 tablet_id = 1;
+    int64 txn_id = 2;
+    int64 version = 3;
+}
+
+message PPublishVersionResponse {
+    PStatus status = 1;
+}
+
+service IngestionService {
+    rpc IngestTablet (PIngestTabletRequest) returns (PIngestTabletResponse);
+    rpc PublishVersion (PPublishVersionRequest) returns (PPublishVersionResponse);
+}

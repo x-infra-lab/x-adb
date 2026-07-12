@@ -1,0 +1,68 @@
+syntax = "proto3";
+
+package xadb;
+
+option java_package = "io.github.xinfra.lab.adb.protocol";
+option java_outer_classname = "EditLogProto";
+option java_multiple_files = true;
+
+import "xadb/common.proto";
+
+message PEditCreateDatabase {
+    int64 db_id = 1;
+    string db_name = 2;
+}
+
+message PEditDropDatabase {
+    string db_name = 3;
+}
+
+message PEditCreateTable {
+    int64 db_id = 1;
+    string db_name = 2;
+    int64 table_id = 3;
+    string table_name = 4;
+    PTableSchema schema = 5;
+    PKeysType keys_type = 6;
+    repeated string key_columns = 7;
+    repeated string distribution_columns = 8;
+    int32 buckets = 9;
+    int32 schema_hash = 10;
+    repeated PEditPartition partitions = 11;
+}
+
+message PEditPartition {
+    int64 partition_id = 1;
+    string partition_name = 2;
+    int64 visible_version = 3;
+    repeated PEditTablet tablets = 4;
+}
+
+message PEditTablet {
+    int64 tablet_id = 1;
+    repeated PEditReplica replicas = 2;
+}
+
+message PEditReplica {
+    int64 replica_id = 1;
+    int64 backend_id = 2;
+    int64 version = 3;
+}
+
+message PEditDropTable {
+    string db_name = 1;
+    string table_name = 2;
+}
+
+message PEditAddBackend {
+    int64 backend_id = 1;
+    string host = 2;
+    int32 port = 3;
+}
+
+message PEditPublishVersion {
+    int64 tablet_id = 1;
+    int64 txn_id = 2;
+    int64 version = 3;
+    int64 replica_id = 4;
+}
