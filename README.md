@@ -503,53 +503,6 @@ mvn test -Dtest=LogicalPlanBuilderTest
    export GRPC_TRACE=all
    ```
 
-## 📐 架构设计原则
-
-### 模块独立性
-
-**重要原则**: x-adb-fe 和 x-adb-worker 两个模块**完全独立**，不能存在代码依赖关系。
-
-- ✅ **正确**: FE 和 Worker 通过 gRPC 通信
-- ❌ **错误**: Worker 直接引用 FE 的类或方法
-
-```java
-// ❌ 错误示例: Worker 不能直接使用 FE 的类
-import io.github.xinfra.lab.adb.metadata.MetadataManager; // 禁止!
-
-// ✅ 正确示例: 通过 gRPC 消息传递数据
-ExecuteFragmentRequest request = ExecuteFragmentRequest.newBuilder()
-    .setTableName("users")
-    .addAllColumns(Arrays.asList("id", "name"))
-    .build();
-```
-
-### 元数据管理
-
-- **元数据只在 FE 中存在**: MetadataManager 只在 FE 模块中
-- **Worker 不感知元数据**: Worker 只处理 FE 下发的具体数据信息
-- **FE 负责元数据传递**: 在任务下发时，FE 将必要的元数据信息包含在请求中
-
-```java
-// FE 在下发任务时包含必要的元数据
-ExecuteFragmentRequest request = ExecuteFragmentRequest.newBuilder()
-    .setTableName("users")
-    .addAllColumns(Arrays.asList("id", "name", "age"))
-    .addAllColumnTypes(Arrays.asList("INT", "VARCHAR", "INT"))
-    .build();
-```
-
-### DDL 执行路径
-
-DDL 操作 (CREATE/DROP DATABASE/TABLE) 与其他 SQL 操作保持一致的执行路径：
-
-1. **SQL 解析** → 逻辑计划
-2. **逻辑优化** → 优化后的逻辑计划
-3. **物理规划** → 物理计划
-4. **任务分发** → 分发到 Worker 执行
-5. **结果聚合** → 返回给客户端
-
-这种设计符合系统的分布式执行架构，保持了架构的一致性。
-
 ## 📚 文档索引
 
 | 文档 | 说明 |
@@ -600,14 +553,3 @@ DDL 操作 (CREATE/DROP DATABASE/TABLE) 与其他 SQL 操作保持一致的执�
 - [ClickHouse](https://clickhouse.com/) - 索引设计和查询优化
 - [Apache Parquet](https://parquet.apache.org/) - 列式存储格式
 - [Presto](https://prestodb.io/) - 分布式查询引擎
-
----
-
-**注意事项**:
-
-1. x-adb-fe 和 x-adb-worker 两个模块相互独立，不能存在依赖关系。它们之间的数据只能通过 gRPC 进行通信。Worker 不要想着使用 FE 的代码！
-2. x-adb-protocol 是 FE 和 Worker 的通信协议定义，定义了 gRPC 的方法和数据类型
-3. x-adb-integration-tests 是集成测试模块，它依赖 FE 和 Worker 模块进行集成测试
-4. Metadata 只在 FE 模块中存在，Worker 不感知元数据，FE 会在具体工作的下发对应的数据信息
-5. Worker 模块不感知元数据 MetadataManager 这个类
-6. DDL 操作与其他 SQL 操作 (SELECT、INSERT、UPDATE、DELETE) 保持一致的执行路径，符合系统的分布式执行架构设计
